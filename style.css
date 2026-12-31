@@ -26,7 +26,8 @@ svg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;str
 header{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:18px;height:70px;padding:0 max(3vw,18px);transition:background .25s,box-shadow .25s}
 header.solid{background:#0b0e17e0;backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
 .logo{display:flex;align-items:center;gap:11px;font-size:20px;text-decoration:none;white-space:nowrap}
-.logo svg{width:27px;height:27px}.logo path{fill:currentColor;stroke:none}
+.logo{position:relative}.logo svg{width:30px;height:30px;transform:translateY(11px)}.logo path{fill:#4b6dff;stroke:none}
+.logo::before{content:"";position:absolute;left:0;top:calc(50% - 27px);width:30px;height:27px;background:url(axolotl.png) 0 0/100% 100%;image-rendering:pixelated}
 nav{display:flex;gap:4px;margin:auto}
 nav a{position:relative;padding:10px 14px;font-size:15px;text-decoration:none;color:#dfe4f6}
 nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:var(--sky);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
@@ -70,18 +71,25 @@ nav a:hover::after,nav a.now::after{transform:none}
 .caption b{font-size:clamp(21px,2.2vw,27px);line-height:1.2}
 b{color:var(--ink)}figcaption b,.steps b{display:block}
 
-.modules{background:#10151f;overflow:clip}
+.modules{--soft:#cfe3f0;--line:#ffffff26;position:relative;background:linear-gradient(#10608a,#08395d 42%,#052a47);overflow:clip}
+.modules::before{content:"";position:absolute;inset:-1px 0 auto;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='16'%3E%3Cpath d='M0 0H240V8C200 16 160 16 120 8S40 0 0 8Z' fill='%230b0e17'/%3E%3Cpath d='M0 8C40 0 80 0 120 8S200 16 240 8' fill='none' stroke='%23e4f8ff' stroke-width='2'/%3E%3C/svg%3E") repeat-x;animation:wave 7s linear infinite}
+@keyframes wave{to{background-position-x:240px}}
+.modules::after{content:"";position:absolute;inset:auto 0 0;height:224px;pointer-events:none;image-rendering:pixelated;background:linear-gradient(transparent 86%,#0b0e17),url(seabed-left.png) 0 100%/max(960px,50%) auto no-repeat,url(seabed-right.png) 100% 100%/max(960px,50%) auto no-repeat}
+.modules .explorer{position:relative;z-index:1;padding-bottom:210px}
+.modules .groups button:hover{background:#ffffff1c}.modules .groups [aria-selected=true]{background:#ffffff33!important}
 .head{padding-bottom:44px}
 .belt{display:flex;width:max-content;gap:18px;padding-bottom:18px;animation:belt 80s linear infinite}
 .belt.back{animation-direction:reverse;animation-duration:95s}.belt:hover{animation-play-state:paused}
 @keyframes belt{to{transform:translateX(-50%)}}
 .belt>div{display:flex;gap:18px;padding-right:0}
-.card{position:relative;flex:none;width:196px;border-radius:15px;background:#1b222e;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;text-align:center;transition:transform .2s var(--ease)}
-.card:hover{transform:translateY(-5px)}
-.card .icon{margin:27px auto 24px}
-.card span:not(.icon){display:block;padding:8px 6px;font:600 14px/1.4 Poppins,sans-serif;white-space:nowrap;background:#333c49}
-.card::after{content:"";position:absolute;right:11px;top:11px;width:7px;height:7px;border-radius:50%;background:#4a5568}
-.card.on span:not(.icon){background:var(--blue)}.card.on::after{background:#6d87ff}
+.bubble{flex:none;width:134px;text-align:center}
+.bubble>i{position:relative;display:grid;place-items:center;width:96px;height:96px;margin:6px auto 12px;border-radius:50%;background:#ffffff10;overflow:hidden;transition:transform .25s var(--ease)}
+.bubble:hover>i{transform:translateY(-5px)}
+.bubble.on>i::before{content:"";position:absolute;inset:24px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 72'%3E%3Cpath d='M0 5C16 0 32 0 48 5S80 10 96 5V72H0Z' fill='%23ec6693'/%3E%3Cpath d='M0 5C16 0 32 0 48 5S80 10 96 5' fill='none' stroke='white' stroke-opacity='.45' stroke-width='2.5'/%3E%3C/svg%3E") 0 0/96px 72px}
+.bubble>i::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1.6px #e8fbff66;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M15 37A35 35 0 0 1 32 17.5' fill='none' stroke='white' stroke-opacity='.6' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='13.5' r='2.6' fill='white' fill-opacity='.6'/%3E%3C/svg%3E")}
+.bubble.on>i::after{box-shadow:inset 0 0 0 1.6px #ec6693}
+.bubble .icon{position:relative;z-index:1}
+.bubble>span{display:block;font:600 14px/1.35 Poppins,sans-serif}
 .icon{display:block;flex:none;width:44px;height:44px;background:url(icons.png) 0 0/528px auto}
 .explorer{padding-top:60px}
 .groups{margin:0}
@@ -145,7 +153,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .last{position:relative;padding:clamp(90px,12vw,170px) var(--gut);text-align:center;overflow:clip}
 .last .skies::after{background:linear-gradient(var(--bg),#0b0e1773 40%,#0b0e17a6)}
 .last>div:last-child{position:relative}.last h2{margin-bottom:28px;font-size:clamp(36px,5vw,60px)}
-footer{display:grid;gap:12px;padding:40px var(--gut);font-size:14px;border-top:1px solid var(--line)}footer .logo{justify-self:start}.credit{color:var(--ink);font:600 16px/1.5 Poppins,"Segoe UI",sans-serif}
+footer{display:grid;gap:12px;padding:40px var(--gut);font-size:14px;border-top:1px solid var(--line)}footer .logo{justify-self:start;margin-bottom:12px}.credit{color:var(--ink);font:600 16px/1.5 Poppins,"Segoe UI",sans-serif}
 
 /* Things slide in as you reach them. Without JavaScript, or with reduced motion, they are simply there. */
 .js .slide{opacity:0;transform:translateX(-46px);transition:opacity .6s,transform .7s var(--ease)}

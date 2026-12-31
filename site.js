@@ -86,7 +86,7 @@ const icon=(i,size)=>{const e=make('span','icon');e.style.backgroundPosition=`-$
  const belts=[$('belt1'),$('belt2')];
  belts.forEach((belt,row)=>{
   const half=make('div');
-  MODULES.forEach(([name],i)=>{if(i%2!==row)return;const c=make('div',(i*7+row)%5<3?'card on':'card');const s=make('span','',name);c.append(icon(i,44),s);half.append(c)});
+  MODULES.forEach(([name],i)=>{if(i%2!==row)return;const c=make('div',(i*7+row)%5<3?'bubble on':'bubble'),glass=make('i');glass.append(icon(i,44));c.append(glass,make('span','',name));half.append(c)});
   belt.append(half,half.cloneNode(true));
  });
  const names={2:'Performance',3:'Visuals',4:'HUD',5:'Utility',6:'Quality of Life',7:'Exclusive'};
@@ -140,7 +140,7 @@ const icon=(i,size)=>{const e=make('span','icon');e.style.backgroundPosition=`-$
 }
 
 /* Emotes and wallpapers */
-['Wave','Clap','Cheer','Bow','Salute','Facepalm','Sit'].forEach(n=>{const f=make('figure'),i=make('img');i.src=`emote-${n.toLowerCase()}.jpg`;i.alt=`Character doing the ${n} emote`;i.loading='lazy';f.append(i,make('figcaption','',n));$('film').append(f)});
+['Wheel','Wave','Clap','Cheer','Bow','Salute','Facepalm','Sit'].forEach((n,k)=>{const f=make('figure'),i=make('img');i.src=`emote-${n.toLowerCase()}.jpg`;i.alt=k?`Character doing the ${n} emote`:'The emote wheel: eight bubbles around an axolotl';i.loading='lazy';f.append(i,make('figcaption','',k?n:'Press B'));$('film').append(f)});
 {
  const half=make('div');
  'camp mounts nether sky freeze copper spring warden chaos boat trials tiny swamp caves garden wild axo biomes bee'.split(' ').forEach(n=>{const i=make('img');i.src=`wall-${n}.jpg`;i.alt='';i.decoding='async';half.append(i)});

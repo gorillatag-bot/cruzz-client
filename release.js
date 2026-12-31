@@ -1,1 +1,1 @@
-window.RELEASE={"version":"1.0.0","size":"23 MB","sha":"8950db51523fd53790fcd54257f936770c209d2a1570e295f88fea5128fa0ed1"};
+window.RELEASE={"version":"1.0.0","size":"23 MB","sha":"2816d8ec98a5c15116b1bdc4dc97c1281ff609c687efd555acf60cc12728bac0"};
