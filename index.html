@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cruzz Client for Minecraft</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Cruzz Client adds 71 modules, custom skies, cosmetics and a clean menu to Minecraft Java 1.21.11. Download for Windows.">
+<meta name="theme-color" content="#0b0e17">
+<meta property="og:title" content="Cruzz Client for Minecraft">
+<meta property="og:description" content="71 modules, custom skies, cosmetics and a clean menu for Minecraft Java 1.21.11.">
+<meta property="og:image" content="sky-galaxy.jpg">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="Poppins-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+ <a class="logo" href="#main" aria-label="Cruzz Client, back to top"><svg viewBox="0 0 34 34" aria-hidden="true"><path transform="translate(1.5 1)" d="M31 6 25 0 10 0 0 10 0 22 10 32 25 32 31 26 25 20 21 24 13 24 8 19 8 13 13 8 21 8 25 12Z M15 14H31V18H15Z"/></svg>Cruzz Client</a>
+ <nav id="nav" aria-label="Sections">
+  <a href="#features">Features</a><a href="#modules">Modules</a><a href="#visuals">Visuals</a><a href="#cosmetics">Cosmetics</a><a href="#wallpapers">Wallpapers</a><a href="#install">Install</a>
+ </nav>
+ <a class="button small" href="Cruzz-Client-Setup.exe" download>Download</a>
+ <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main id="main">
+<section class="hero">
+ <div class="skies" id="heroSkies" aria-hidden="true">
+  <img src="sky-galaxy.jpg" alt=""><img src="sky-aurora.jpg" alt=""><img src="sky-sunset.jpg" alt="">
+ </div>
+ <div class="heroText">
+  <h1>Minecraft, set up your way</h1>
+  <p>Cruzz Client adds 71 modules, custom skies, cosmetics and one clean menu to Minecraft Java 1.21.11.</p>
+  <div class="actions">
+   <a class="button" href="Cruzz-Client-Setup.exe" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Download for Windows</a>
+   <a class="button quiet" href="#features">See what’s inside</a>
+  </div>
+  <p class="fine">Version <span data-r="version">1.0.0</span> · <span data-r="size">23 MB</span> · Windows 10 or 11, 64-bit · Needs Minecraft Java Edition</p>
+ </div>
+ <div class="tilt" id="tilt"><img src="menu.jpg" width="1488" height="832" alt="The Cruzz Client menu in Minecraft, with a card for every module and tabs for Performance, Visuals, HUD, Utility, Quality of Life and Exclusive"></div>
+</section>
+
+<section class="band" id="features">
+ <h2 class="slide">One menu for everything</h2>
+ <p class="lead slide">Press Right Shift in a world and it opens. These pictures were taken in the game.</p>
+ <div class="tabs" id="tabs" role="tablist" aria-label="Features"></div>
+ <div class="carousel" id="carousel">
+  <button class="arrow left" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7"/></svg></button>
+  <div class="track" id="track">
+   <figure data-tab="Menu"><img src="menu.jpg" alt="Module cards in the Cruzz Client menu"><figcaption><b>Find it, click it, done</b>Click a card’s name to switch a module on. Click above the name for its settings. Star the ones you use most.</figcaption></figure>
+   <figure data-tab="Themes"><div class="slices" role="img" aria-label="The same menu in five colors: Crimson, Amber, Emerald, Violet and Rose"><img loading="lazy" src="theme-crimson.jpg" alt=""><img loading="lazy" src="theme-amber.jpg" alt=""><img loading="lazy" src="theme-emerald.jpg" alt=""><img loading="lazy" src="theme-violet.jpg" alt=""><img loading="lazy" src="theme-rose.jpg" alt=""></div><figcaption><b>Recolor the whole client</b>Eight ready-made themes, or pick your own color and background. The menu, HUD and notices all follow.</figcaption></figure>
+   <figure data-tab="HUD"><img loading="lazy" src="hud.jpg" alt="A Minecraft village with FPS, keystrokes, coordinates, armor, compass, clock and frame graph on screen, and a small fox by the hotbar"><figcaption><b>The numbers you want on screen</b>Keystrokes, compass, speed, biome, armor, item counts, a frame graph and more. Turn on only what you need.</figcaption></figure>
+   <figure data-tab="HUD editor"><img loading="lazy" src="hud-editor.jpg" alt="The HUD editor with outlined boxes around every widget"><figcaption><b>Drag it where you want it</b>Move and resize every widget, or start from a ready-made layout. Your own layout comes back when you turn the preset off.</figcaption></figure>
+   <figure data-tab="Chat"><img loading="lazy" src="chat.jpg" alt="Rounded chat with tabs for All, Players, System and Mentions, and a time before each message"><figcaption><b>Chat you can sort</b>Tabs for players, system messages and mentions, a rounded background, times, a word filter and right-click to copy.</figcaption></figure>
+   <figure data-tab="Settings"><img loading="lazy" src="menu-sky.jpg" alt="The Custom Sky settings page with style, star brightness and horizon options"><figcaption><b>Settings for every module</b>Sliders, colors and a toggle key on each page. Save them all in profiles and swap with one click.</figcaption></figure>
+  </div>
+  <button class="arrow right" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-7 7 7-7 7"/></svg></button>
+ </div>
+ <div class="caption" id="caption" aria-live="polite"></div>
+</section>
+
+<section class="modules" id="modules">
+ <div class="band head">
+  <h2 class="slide">71 modules, all in one place</h2>
+  <p class="lead slide">No extra mods to hunt down. Most start switched off, so your game only changes when you say so.</p>
+ </div>
+ <div class="belt" id="belt1" aria-hidden="true"></div>
+ <div class="belt back" id="belt2" aria-hidden="true"></div>
+ <div class="band explorer">
+  <div class="groups" id="groups" role="tablist" aria-label="Module groups"></div>
+  <div class="window"><ul class="list" id="list" role="tabpanel" aria-live="polite"></ul></div>
+ </div>
+</section>
+
+<section class="band" id="visuals">
+ <h2 class="slide">Change the sky</h2>
+ <p class="lead slide">The same hill at the same time of day. Pick a sky and watch it slide in.</p>
+ <div class="stage" id="stage"><img src="sky-off.jpg" loading="lazy" alt="A cherry blossom hill under the normal Minecraft sky"></div>
+ <div class="choices" id="skyChoices" role="group" aria-label="Sky style"></div>
+
+ <div class="split">
+  <div class="slide">
+   <h3>Bring out the color</h3>
+   <p>Saturation, vibrance and contrast change how strong the world’s colors are. Drag the handle to compare.</p>
+   <p>There is also motion blur, custom fog, item physics, 3D skin layers, damage tint and more under Visuals.</p>
+  </div>
+  <div class="compare" id="compare">
+   <img src="color-on.jpg" loading="lazy" alt="A coral coast with Saturation and Vibrance turned on">
+   <img class="over" src="color-off.jpg" loading="lazy" alt="The same coast with normal colors">
+   <span class="tag l">Off</span><span class="tag r">On</span><i></i>
+   <input type="range" id="mix" min="0" max="100" value="50" aria-label="Compare normal and stronger colors">
+  </div>
+ </div>
+</section>
+
+<section class="speed" id="performance">
+ <div class="band">
+  <h2 class="slide">Lighter on your PC</h2>
+  <p class="lead slide">Four modules cut work your PC doesn’t need to do, and a fifth shows how much memory the game uses. How much you gain depends on your PC and your world.</p>
+  <ol class="perf" id="perf"></ol>
+ </div>
+</section>
+
+<section class="band two" id="cosmetics">
+ <div class="spin" id="spin" role="slider" tabindex="0" aria-label="Turn the character" aria-valuemin="0" aria-valuemax="23" aria-valuenow="0"><img src="spin-00.jpg" width="760" height="701" alt="A Minecraft character with a gold crown and blue dragon wings on a cherry blossom hill" draggable="false"><span>Drag to turn</span></div>
+ <div class="slide">
+  <h2>Wings, hats and capes</h2>
+  <p>Four pairs of wings, six hats and five capes, with a crown, a wizard hat and an axolotl among them. Mix them any way you like and pick your own wing color.</p>
+  <p>Add a tiny pet that walks, sits, naps and jumps along with you, or press B and pick one of eight emotes.</p>
+  <p class="note">Cosmetics, pets and emotes are only visible to you.</p>
+ </div>
+</section>
+<div class="film" id="film" tabindex="0" role="region" aria-label="Emotes"></div>
+
+<section class="walls" id="wallpapers">
+ <div class="band head">
+  <h2 class="slide">20 moving wallpapers</h2>
+  <p class="lead slide">Each main menu has its own motion and sound. Add rain, snow or a thunderstorm, or get a new one every time you start.</p>
+ </div>
+ <div class="belt big" id="belt3" aria-hidden="true"></div>
+</section>
+
+<section class="band install" id="install">
+ <div class="setup slide"><img src="setup.png" width="900" height="560" loading="lazy" alt="Cruzz Client Setup asking where to install, with a folder box, a Browse button and shortcut options"></div>
+ <div>
+  <h2 class="slide">Install it where you want</h2>
+  <ol class="steps">
+   <li class="slide"><b>Close Minecraft</b>Open the official Minecraft Launcher once before your first install, then close it and run Setup.</li>
+   <li class="slide"><b>Pick a folder</b>Any drive works. Your normal Minecraft and other mods stay as they are.</li>
+   <li class="slide"><b>Press Play</b>Choose the Cruzz Client profile in the launcher. In a world, press Right Shift.</li>
+  </ol>
+  <div class="actions"><a class="button" href="Cruzz-Client-Setup.exe" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Download for Windows</a></div>
+  <p class="fine" id="notWindows" hidden>You seem to be on another device. Cruzz Client Setup runs on Windows 10 or 11.</p>
+  <details class="check"><summary>Check your download</summary><p>Setup isn’t code-signed yet, so Windows may say it comes from an unknown publisher. Only run the file you got from this page. Its SHA-256 is:</p><code data-r="sha">see release.js</code></details>
+ </div>
+</section>
+
+<section class="band faq" id="questions">
+ <h2 class="slide">Good to know</h2>
+ <div>
+  <details><summary>Does it give an unfair advantage?</summary><p>It isn’t built for that. Zoom and Fullbright only work in private single-player worlds, and nothing aims or fights for you. Servers set their own rules, so check them before you join.</p></details>
+  <details><summary>Will it touch my worlds or other mods?</summary><p>No. Cruzz Client gets its own folder and its own launcher profile. Updating and uninstalling leave your worlds, settings and screenshots in place.</p></details>
+  <details><summary>How do I update?</summary><p>Download the newest Setup and run it. It finds your installation and updates it in the same folder.</p></details>
+  <details><summary>How do I remove it?</summary><p>Open Installed apps in Windows, choose Cruzz Client and uninstall it. You can also open Cruzz Client from the Start menu.</p></details>
+  <details><summary>Does it send anything about me?</summary><p>The mod has no accounts, ads or tracking. Discord status is optional and off, and works only with the Discord app on your own PC.</p></details>
+ </div>
+</section>
+
+<section class="last">
+ <div class="skies" aria-hidden="true"><img src="sky-sunset.jpg" loading="lazy" alt=""></div>
+ <div><h2 class="slide">Ready to play?</h2><a class="button" href="Cruzz-Client-Setup.exe" download>Download Cruzz Client</a></div>
+</section>
+</main>
+
+<footer>
+ <a class="logo" href="#main"><svg viewBox="0 0 34 34" aria-hidden="true"><path transform="translate(1.5 1)" d="M31 6 25 0 10 0 0 10 0 22 10 32 25 32 31 26 25 20 21 24 13 24 8 19 8 13 13 8 21 8 25 12Z M15 14H31V18H15Z"/></svg>Cruzz Client</a>
+ <p class="credit">Made by: GreysonGarcia And Chalae Garcia Helped Me ❤️</p>
+ <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft and its artwork belong to Mojang.</p>
+ <p>Includes Fabric API (Apache 2.0) and Poppins (<a href="OFL.txt">SIL Open Font License</a>).</p>
+</footer>
+<script src="release.js"></script>
+<script src="modules.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
