@@ -1,0 +1,25 @@
+Cruzz Client
+Copyright (c) 2026 GreysonGarcia. All rights reserved.
+Made by GreysonGarcia, with help from Chalae Garcia.
+
+Cruzz Client is free to download and play with, but it is not open source.
+
+You may:
+- download it from https://gorillatag-bot.github.io/cruzz-client/
+- install it and play with it for free
+- share the link to that website
+- make pictures, videos and streams with it
+
+Without written permission you may not:
+- put Cruzz Client, or parts of it, up for download anywhere else
+- copy its code, design, pictures, sounds or models into another project
+- pass on a changed version of it
+- sell it, or say that you made it
+
+This also applies to the website and to everything else in this project,
+except for the parts that belong to others. Those keep their own terms:
+- Fabric API: Apache License 2.0
+- Poppins font: SIL Open Font License 1.1, its text comes with the font
+- Minecraft and its artwork belong to Mojang. Cruzz Client is not an
+  official Minecraft product. It is not approved by or associated with
+  Mojang or Microsoft.
