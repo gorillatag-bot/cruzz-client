@@ -1,149 +1,271 @@
 'use strict';
-{
 const $=id=>document.getElementById(id);
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
-const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
-const seen=(el,run,margin='0px')=>{const o=new IntersectionObserver(l=>l.forEach(x=>run(x.isIntersecting)),{rootMargin:margin});o.observe(el)};
-const EASE='cubic-bezier(.2,.75,.25,1)';
-
-/* Header, download details */
-const header=$('top'),nav=$('nav'),burger=$('burger');
-const menu=open=>{nav.classList.toggle('open',open);burger.setAttribute('aria-expanded',open)};
-burger.onclick=()=>menu(!nav.classList.contains('open'));
-nav.onclick=()=>menu(false);
-addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-if(window.RELEASE)document.querySelectorAll('[data-r]').forEach(e=>e.textContent=RELEASE[e.dataset.r]);
-$('notWindows').hidden=/Windows NT/.test(navigator.userAgent);
-
-/* The hero menu lies back, then stands up as you scroll */
-const tilt=$('tilt');
-let waiting=false;
-const scrolled=()=>{
- waiting=false;header.classList.toggle('solid',scrollY>30||nav.classList.contains('open'));
- if(!calm.matches){const r=tilt.getBoundingClientRect(),h=innerHeight;tilt.style.setProperty('--flat',Math.max(0,Math.min(1,(h*.86-r.top)/(h*.62))).toFixed(3))}
-};
-addEventListener('scroll',()=>{if(!waiting){waiting=true;requestAnimationFrame(scrolled)}},{passive:true});
-addEventListener('resize',scrolled);scrolled();
-
-/* Slides one picture over another */
-const wipe=(img,ms,right=true)=>img.animate([{clipPath:right?'inset(0 0 0 100%)':'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:calm.matches?1:ms,easing:EASE,fill:'forwards'});
-{
- const box=$('heroSkies'),all=[...box.children];let at=0,shown=true,turn=1;
- seen(box,v=>shown=v);
- setInterval(()=>{
-  if(!shown||document.hidden||calm.matches)return;
-  at=(at+1)%all.length;const img=all[at];if(!img.complete)return;
-  img.style.zIndex=turn++;box.style.setProperty('--z',turn);wipe(img,1500);
- },7000);
+const all=selector=>Array.from(document.querySelectorAll(selector));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function htmlIcon(name){
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
 }
+function button(label,action){
+  const btn=document.createElement('button');
+  btn.textContent=label;btn.onclick=action;return btn;
+}
+function select(group,index){
+  [...group.children].forEach((el,i)=>el.setAttribute('aria-pressed',i===index));
+}
+function group(id,labels,fn){
+  const target=$(id);
+  const pick=i=>{select(target,i);fn(i)};
+  labels.forEach((label,i)=>target.append(button(label,()=>pick(i))));
+  pick(0);
+}
+all('[data-i]').forEach(i=>i.innerHTML=htmlIcon(i.dataset.i));
+all('[data-r]').forEach(el=>el.textContent=RELEASE[el.dataset.r]);
 
-/* Sections slide in */
-document.querySelectorAll('.slide').forEach(e=>seen(e,v=>{if(v)e.classList.add('in')},'0px 0px -6% 0px'));
-document.querySelectorAll('main section[id]').forEach(s=>seen(s,v=>nav.querySelector(`[href="#${s.id}"]`)?.classList.toggle('now',v),'-45% 0px -50% 0px'));
+// Navigation and links from earlier releases.
+const menu=document.querySelector('.burger');
+function mobileMenu(open){
+  $('links').classList.toggle('open',open);
+  menu.setAttribute('aria-expanded',open);
+  menu.innerHTML=htmlIcon(open?'X':'Menu');
+}
+menu.onclick=()=>mobileMenu(!$('links').classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.composedPath().includes(menu)&&$('links').classList.contains('open'))mobileMenu(false)});
+const links=all('nav a,.topActions a[href="#download"]');
+function markPage(){
+  const top=a=>document.querySelector(a.hash).getBoundingClientRect().top;
+  const at=links.filter(a=>top(a)<innerHeight*.38).sort((a,b)=>top(b)-top(a))[0]||links[0];
+  for(const a of links){
+    a.classList.toggle('active',a===at);
+    if(a===at)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+  }
+}
+const redirect={'#install':'download','#questions':'faq','#features':'showcase','#performance':'modules','#wallpapers':'visuals'};
+function follow(){if(redirect[location.hash])location.replace('#'+redirect[location.hash]);markPage()}
+addEventListener('scroll',markPage,{passive:true});addEventListener('hashchange',follow);addEventListener('load',follow);
 
-/* Arrow keys move along any row of tabs */
-const roving=row=>row.addEventListener('keydown',e=>{
- const step={ArrowRight:1,ArrowLeft:-1}[e.key];if(!step)return;
- const all=[...row.querySelectorAll('button')],next=all[(all.indexOf(document.activeElement)+step+all.length)%all.length];
- e.preventDefault();next.focus();next.click();
+// Each gallery entry has its original image, a title and a caption.
+const shot=(file,title,caption)=>['view-'+file+'.png',title,caption];
+const studio=shot('studio','Cruzz Studio','Rotate your character and preview hats, axolotls, wings, capes and backpacks.');
+const replay=[
+  shot('library','Replay library','Browse recordings by world or server, then choose a take to edit.'),
+  shot('path','Camera paths','Press K to set a keyframe. The curve shows where your camera will travel.'),
+  shot('title','Clip titles','Add a title and position it at the top, center or bottom of your shot.'),
+  shot('export','Video export','Choose your resolution, frame rate, speed and quality. Exports are silent.'),
+  shot('shortcuts','Keyboard shortcuts','Press ? in the editor to see camera controls and timeline shortcuts.')
+];
+const setup=[
+  shot('welcome','Welcome','Close Minecraft and the Minecraft Launcher before starting setup.'),
+  shot('progress','Installation','Let setup finish adding Fabric, Fabric API and Cruzz Client.'),
+  shot('ready','Ready to play','Choose the Cruzz Client profile in the Minecraft Launcher.'),
+  shot('launcher','Windows app','Read the latest updates or open the Minecraft Launcher.'),
+  shot('installing','Fabric API','The progress bar shows which component is being installed.')
+];
+const gallery=[
+  studio,
+  [replay[1][0],'Replay editor',replay[1][2]],
+  shot('snow','Main menu','Pick a wallpaper and visit the campfire with your own player skin.'),
+  shot('pause','Pause menu','Open your modules or edit your HUD without leaving the world.'),
+  shot('profiles','Profiles','Copy your layout to a new profile before trying a different setup.'),
+  shot('servers','Multiplayer','Manage your servers and rejoin the last one you visited.'),
+  shot('general','General settings','Control HUD visibility, menu styling, updates and spoken answers.'),
+  setup[4],
+  shot('modules','Module menu','Open the menu with Right Shift. Select a card to toggle the module, or its name to adjust settings.')
+];
+let active=0,lightIndex=0,collection=[];
+const modal=$('preview');
+const cycle=(n,list)=>(n+list.length)%list.length;
+function large(n){
+  lightIndex=cycle(n,collection);
+  const [url,title,caption]=collection[lightIndex];
+  $('large').src=url;$('large').alt=title;$('shotTitle').textContent=title;
+  $('description').textContent=caption;
+  $('number').textContent=(lightIndex+1)+' / '+collection.length;
+}
+function enlarge(list,index=0){
+  collection=list;large(index);modal.showModal();$('close').focus({preventScroll:true});
+}
+$('close').onclick=()=>modal.close();
+modal.onclick=e=>{
+  const box=modal.getBoundingClientRect();
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)modal.close();
+};
+$('before').onclick=()=>large(lightIndex-1);$('after').onclick=()=>large(lightIndex+1);
+modal.onclose=()=>{if(collection===gallery)slide(lightIndex)};
+function swipe(el,fn){
+  let start;
+  el.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});
+  el.addEventListener('touchend',e=>{
+    if(!start)return;
+    const end=e.changedTouches[0],dx=start.clientX-end.clientX,dy=start.clientY-end.clientY;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){if(e.cancelable)e.preventDefault();fn(Math.sign(dx))}
+    start=null;
+  },{passive:false});
+}
+swipe($('large'),d=>large(lightIndex+d));
+swipe($('gallery'),d=>slide(active+d));
+function slide(n){
+  active=cycle(n,gallery);
+  const focusSlide=document.activeElement?.classList.contains('slide');
+  [...$('gallery').children].forEach((item,i)=>{
+    const position=cycle(i-active,gallery);
+    const state=position===0?'main':position===1?'right':position===gallery.length-1?'left':'';
+    item.className='slide '+state;
+    item.tabIndex=position===0?0:-1;
+    item.setAttribute('aria-label',(position?'Show ':'Enlarge ')+gallery[i][1]);
+    if(state&& !item.firstChild.hasAttribute('src'))item.firstChild.src=gallery[i][0];
+  });
+  if(focusSlide)$('gallery').children[active].focus({preventScroll:true});
+  $('slideName').textContent=gallery[active][1];select($('dots'),active);
+}
+gallery.forEach(([,title],i)=>{
+  const el=button('',()=>i===active?enlarge(gallery,i):slide(i));
+  el.innerHTML='<img alt="" draggable="false"><i>'+htmlIcon('Maximize2')+'</i>';
+  $('gallery').append(el);
+  const dot=button('',()=>slide(i));dot.setAttribute('aria-label',title);dot.title=title;$('dots').append(dot);
+});
+slide(0);
+$('prev').onclick=()=>slide(active-1);$('next').onclick=()=>slide(active+1);
+$('guide').onclick=()=>enlarge(setup);
+$('openStudio').onclick=()=>enlarge(gallery);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('links').classList.contains('open')){mobileMenu(false);menu.focus()}
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='/'&&!modal.open&&e.target.tagName!=='INPUT'){e.preventDefault();$('query').focus();$('modules').scrollIntoView()}
+  const step=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+  if(step&&modal.open){e.preventDefault();large(lightIndex+step)}
+  else if(step&&$('showcase').contains(e.target)){e.preventDefault();slide(active+step)}
 });
 
-/* Feature slider */
-{
- const track=$('track'),box=$('carousel'),tabs=$('tabs'),caption=$('caption'),all=[...track.children];
- let at=-1,timer=0,visible=false,hold=null,stopped=false;
- const bar=make('i');
- const buttons=all.map((f,i)=>{const b=make('button','',f.dataset.tab);b.setAttribute('role','tab');b.onclick=()=>{stopped=true;go(i)};tabs.append(b);return b});
- tabs.append(bar);roving(tabs);
- const mark=()=>{const b=buttons[at];bar.style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth})`};
- function go(i){
-  i=(i+all.length)%all.length;if(i===at)return;
-  const way=i>at?1:-1,first=at<0;at=i;track.style.setProperty('--at',i);
-  all.forEach((f,k)=>{f.classList.toggle('now',k===i);f.setAttribute('aria-hidden',k!==i)});
-  buttons.forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1});mark();
-  tabs.scrollTo({left:buttons[i].offsetLeft-tabs.clientWidth/2+buttons[i].offsetWidth/2,behavior:first?'auto':'smooth'});
-  const text=all[i].querySelector('figcaption'),title=make('b','',text.querySelector('b').textContent),body=make('p','',text.lastChild.textContent);
-  caption.replaceChildren(title,body);
-  if(!first&&!calm.matches)[title,body].forEach((e,k)=>e.animate([{opacity:0,transform:`translateX(${way*50}px)`},{opacity:1,transform:'none'}],{duration:480,delay:k*70,easing:EASE,fill:'backwards'}));
- }
- box.querySelector('.left').onclick=()=>{stopped=true;go(at-1)};
- box.querySelector('.right').onclick=()=>{stopped=true;go(at+1)};
- track.addEventListener('pointerdown',e=>{if(e.button)return;hold={x:e.clientX,d:0};track.setPointerCapture(e.pointerId)});
- track.addEventListener('pointermove',e=>{if(!hold)return;hold.d=e.clientX-hold.x;track.classList.add('held');track.style.setProperty('--drag',hold.d+'px')});
- const drop=()=>{if(!hold)return;const d=hold.d;hold=null;track.classList.remove('held');track.style.setProperty('--drag','0px');if(Math.abs(d)>60){stopped=true;go(Math.max(0,Math.min(all.length-1,at+(d<0?1:-1))))}};
- track.addEventListener('pointerup',drop);track.addEventListener('pointercancel',drop);
- track.addEventListener('dragstart',e=>e.preventDefault());
- let over=false;box.onmouseenter=()=>over=true;box.onmouseleave=()=>over=false;
- seen(box,v=>visible=v,'-20% 0px');
- seen(box,v=>{if(v)track.querySelectorAll('img').forEach(i=>i.loading='eager')},'600px 0px');
- timer=setInterval(()=>{if(visible&&!over&&!hold&&!stopped&&!calm.matches&&!document.hidden)go(at+1)},5500);
- addEventListener('resize',mark);document.fonts?.ready.then(mark);go(0);
+// The 12-column icon sheet comes from the same build as the module list.
+const names=['All','Performance','Visuals','HUD','Utility','Quality of Life','Exclusive'];
+let category=0,expanded=false;
+const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function renderModules(){
+  const q=normalize($('query').value);
+  const matches=MODULES.map(([title,group,description],i)=>({title,group,description,i}))
+    .filter(m=>normalize(m.title+' '+m.description).includes(q));
+  const chosen=matches.filter(m=>!category||m.group===category+1);
+  const visible=chosen.slice(0,expanded?chosen.length:9);
+  [...$('groups').children].forEach((node,i)=>{
+    node.innerHTML=names[i]+'<span>'+matches.filter(m=>!i||m.group===i+1).length+'</span>';
+  });
+  $('catalog').replaceChildren(...visible.map(m=>{
+    const li=document.createElement('li');
+    li.innerHTML='<div class="symbol" aria-hidden="true"></div><div><h3></h3><p></p></div>';
+    li.querySelector('h3').textContent=m.title;li.querySelector('p').textContent=m.description;
+    li.firstChild.style.backgroundPosition=(-11-(m.i%12)*62)+'px '+(-1-Math.floor(m.i/12)*56)+'px';
+    return li;
+  }));
+  if(!chosen.length)$('catalog').innerHTML='<li class="empty">No matching modules. Try a different name or category.</li>';
+  $('count').textContent=visible.length+' of '+chosen.length+' modules';
+  $('more').hidden=chosen.length>0&&chosen.length<=9;
+  $('more').textContent=!chosen.length?'Clear filters':expanded?'Show fewer':'Show all '+chosen.length;
 }
+group('groups',names,i=>{category=i;expanded=false;renderModules()});
+$('query').oninput=()=>{expanded=false;renderModules()};
+$('more').onclick=()=>{
+  if(!$('catalog').querySelector('.empty')){
+    expanded=!expanded;renderModules();
+    if(!expanded)$('modules').scrollIntoView();
+  }else{$('query').value='';$('groups').firstChild.click();$('query').focus()}
+};
 
-/* Modules */
-const icon=(i,size)=>{const e=make('span','icon');e.style.backgroundPosition=`-${i%12*size}px -${Math.floor(i/12)*size}px`;return e};
-{
- const belts=[$('belt1'),$('belt2')];
- belts.forEach((belt,row)=>{
-  const half=make('div');
-  MODULES.forEach(([name],i)=>{if(i%2!==row)return;const c=make('div',(i*7+row)%5<3?'bubble on':'bubble'),glass=make('i');glass.append(icon(i,44));c.append(glass,make('span','',name));half.append(c)});
-  belt.append(half,half.cloneNode(true));
- });
- const names={2:'Performance',3:'Visuals',4:'HUD',5:'Utility',6:'Quality of Life',7:'Exclusive'};
- const row=$('groups'),list=$('list'),ids=Object.keys(names);let at=-1;
- const pick=k=>{
-  if(k===at)return;const way=k>at?1:-1,first=at<0;at=k;
-  [...row.children].forEach((b,i)=>{b.setAttribute('aria-selected',i===k);b.tabIndex=i===k?0:-1});
-  const fill=()=>{
-   list.replaceChildren(...MODULES.flatMap(([name,group,about],i)=>{if(group!=ids[k])return [];const li=make('li'),text=make('div');text.append(make('b','',name),about);li.append(icon(i,34),text);return [li]}));
-   list.setAttribute('aria-label',names[ids[k]]+' modules');
-   if(!first&&!calm.matches)[...list.children].forEach((li,i)=>li.animate([{opacity:0,transform:`translateX(${way*70}px)`},{opacity:1,transform:'none'}],{duration:420,delay:i*16,easing:EASE,fill:'backwards'}));
+// A 24-frame turntable from actual in-game captures.
+const spin=$('spin'),frames=Array.from({length:24},(_,i)=>'spin-'+String(i).padStart(2,'0')+'.jpg');
+let frame=0,drag=null;
+function rotate(n){
+  frame=cycle(n,frames);
+  spin.firstElementChild.src=frames[frame];
+  spin.setAttribute('aria-valuenow',frame);
+  spin.setAttribute('aria-valuetext',frame*15+' degrees');
+}
+const preload=new IntersectionObserver(entries=>{
+  if(entries.some(x=>x.isIntersecting)){frames.forEach(file=>{new Image().src=file});preload.disconnect()}
+},{rootMargin:'300px'});
+preload.observe(spin);
+spin.onpointerdown=e=>{drag={x:e.clientX,at:frame};spin.setPointerCapture(e.pointerId)};
+spin.onpointermove=e=>{if(drag)rotate(drag.at+Math.round((e.clientX-drag.x)*24/spin.clientWidth))};
+spin.onlostpointercapture=()=>drag=null;
+spin.onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+    e.preventDefault();rotate(e.key==='Home'?0:e.key==='End'?23:frame+(e.key==='ArrowLeft'?-1:1));
+  }
+};
+$('turnLeft').onclick=()=>rotate(frame-1);$('turnRight').onclick=()=>rotate(frame+1);
+const wardrobe=[
+  ['Axolotls','Five axolotl hats','Basic, Blue, Strawberry, Golden and Midnight. Golden is free. Join Discord for Basic, or earn roles for Blue and Strawberry.'],
+  ['Hats','From crowns to cat ears','Try a jeweled crown, a feathered top hat, a floating halo, a wizard hat or cat ears. Add 2027 glasses for the finishing touch.'],
+  ['Wings','Four wing styles','Angel, Dragon, Butterfly and Ember. Pick a wing color in the mod settings. The preview shows Dragon wings.'],
+  ['Capes','Six cape designs','Cruzz, Galaxy, Sunset, Checker, Emerald and the 2027 Founder Cape. Turn the model around in Studio to check the fit.'],
+  ['Backpacks','Party in a Bucket','A New Year’s exclusive with a party-hat axolotl. Press I to celebrate with confetti. Equipping the backpack hides capes and wings.']
+];
+const outfits=[
+  [frames[0],'Basic Axolotl','The Basic Axolotl paired with Dragon wings.'],
+  shot('crown','Crown','A gold crown with a red center stone.'),
+  [frames[12],'Dragon wings','The back of the Dragon wings.'],
+  shot('emerald','Emerald cape','An Emerald cape paired with Ember wings.'),
+  shot('party','Party in a Bucket','A New Year’s backpack with a party-hat axolotl.')
+];
+const still=document.querySelector('.still');
+group('wardrobe',wardrobe.map(x=>x[0]),i=>{
+  const turntable=i===0||i===2;
+  spin.hidden=document.querySelector('.spinbar').hidden=!turntable;
+  still.hidden=turntable;
+  if(turntable)rotate(i===0?0:12);
+  else {
+    still.firstChild.src=outfits[i][0];still.firstChild.alt=outfits[i][1];
+    still.onclick=()=>enlarge(outfits,i);
+  }
+  $('cosTitle').textContent=wardrobe[i][1];$('cosInfo').textContent=wardrobe[i][2];
+});
+let step=0;
+group('steps',replay.map(x=>x[1]),i=>{
+  step=i;$('editor').src=replay[i][0];$('editor').alt=replay[i][2];
+});
+[...$('steps').children].forEach((el,i)=>el.innerHTML='<span>0'+(i+1)+'</span>'+el.textContent+'<i>'+htmlIcon('ArrowRight')+'</i>');
+document.querySelector('.featureShot').onclick=()=>enlarge(replay,step);
+
+const wallpaperIds='camp mounts nether sky freeze copper spring warden chaos boat trials tiny swamp caves garden wild axo biomes bee'.split(' ');
+const wallpaperTitles='Campfire|Mounts|The Nether|Sky|Ice caves|Copper|Spring|Warden|Chaos|Boat|Trials|Tiny world|Swamp|Caves|Garden|The wild|Axolotls|Biomes|Bees'.split('|');
+const collections=[
+  ['Wallpapers','Choose from 20 animated menu scenes in the client. Open a still to see it up close.',[
+    ['view-snow.png','Snowy campfire','The main menu with a player sitting beside the fire.'],
+    ...wallpaperIds.map((id,i)=>['wall-'+id+'.jpg',wallpaperTitles[i],'Main menu wallpaper'])]],
+  ['Custom skies','Compare the same landscape under five skies, from the original sky to a galaxy.', ['Off','Sunset','Aurora','Galaxy','Candy'].map(s=>['sky-'+s.toLowerCase()+'.jpg',s==='Off'?'Vanilla':s,'Custom Sky preview'])],
+  ['Emotes','Open the emote wheel with B to pick an animation for your character.', ['Wheel','Wave','Clap','Cheer','Bow','Salute','Facepalm','Sit'].map(s=>['emote-'+s.toLowerCase()+'.jpg',s,'Cruzz Emotes'])]
+];
+const looks=$('looks');
+function updateArrows(){
+  $('lookPrev').disabled=looks.scrollLeft<=2;
+  $('lookNext').disabled=looks.scrollLeft+looks.clientWidth>=looks.scrollWidth-2;
+}
+group('sets',collections.map(c=>c[0]),i=>{
+  const [,info,items]=collections[i];
+  $('setInfo').textContent=info;$('lookCount').textContent=items.length+' previews';
+  looks.classList.toggle('portraits',i===2);
+  looks.replaceChildren(...items.map(([url,name],j)=>{
+    const tile=button('',()=>enlarge(items,j));tile.className='tile';
+    tile.innerHTML='<img alt="" loading="lazy" src="'+url+'"><strong>'+name+'</strong><i>'+htmlIcon('Maximize2')+'</i>';
+    return tile;
+  }));
+  looks.scrollLeft=0;updateArrows();
+});
+function advance(sign){
+  looks.scrollBy({left:sign*(looks.firstChild.offsetWidth+16),behavior:reduced.matches?'instant':'smooth'});
+}
+$('lookPrev').onclick=()=>advance(-1);$('lookNext').onclick=()=>advance(1);
+looks.onscroll=updateArrows;new ResizeObserver(updateArrows).observe(looks);
+for(const id of ['copyHash','copyZip']){
+  const btn=$(id),original=btn.innerHTML;
+  btn.onclick=async()=>{
+    const code=btn.previousElementSibling;
+    try{
+      await navigator.clipboard.writeText(code.textContent);
+      btn.innerHTML='Copied '+htmlIcon('Check');
+    }catch{
+      const range=document.createRange();range.selectNodeContents(code);
+      getSelection().removeAllRanges();getSelection().addRange(range);btn.textContent='Selected — copy manually';
+    }
+    setTimeout(()=>btn.innerHTML=original,2500);
   };
-  if(first||calm.matches)fill();
-  else{list.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-way*50}px)`}],{duration:140,easing:'ease-in'});setTimeout(()=>{if(at===k)fill()},120)}
- };
- ids.forEach((g,k)=>{const b=make('button','',names[g]);b.setAttribute('role','tab');b.append(make('small','',String(MODULES.filter(m=>m[1]==g).length)));b.onclick=()=>pick(k);row.append(b)});
- roving(row);pick(0);
- const show={'FPS Booster':0,'Dynamic FPS':0,'Entity Culling':0,'Particle Limiter':0,'Memory Monitor':0};
- MODULES.forEach(([name,,about],i)=>{if(!(name in show))return;const li=make('li','slide');li.append(icon(i,44),make('b','',name),about);$('perf').append(li);seen(li,v=>{if(v)li.classList.add('in')})});
-}
-
-/* Skies */
-{
- const stage=$('stage'),row=$('skyChoices'),kinds=[['off','Normal'],['sunset','Sunset'],['aurora','Aurora'],['galaxy','Galaxy'],['candy','Candy']];
- let at=0,mine=false,shown=false;
- const pick=async(k,byHand)=>{
-  if(byHand)mine=true;if(k===at)return;
-  const way=k>at,img=make('img');img.src=`sky-${kinds[k][0]}.jpg`;img.alt=`The same hill with the ${kinds[k][1]} sky`;
-  at=k;[...row.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k));
-  try{await img.decode()}catch{}
-  if(at!==k)return;
-  stage.append(img);wipe(img,800,way);
-  setTimeout(()=>{while(img.previousSibling)img.previousSibling.remove()},850);
- };
- kinds.forEach(([,name],k)=>{const b=make('button','',name);b.setAttribute('aria-pressed',k===0);b.onclick=()=>pick(k,true);row.append(b)});
- roving(row);seen(stage,v=>shown=v,'-25% 0px');
- setInterval(()=>{if(shown&&!mine&&!calm.matches&&!document.hidden)pick((at+1)%kinds.length)},3400);
- const mix=$('mix');mix.oninput=()=>$('compare').style.setProperty('--at',mix.value+'%');
-}
-
-/* Turning character */
-{
- const box=$('spin'),img=box.querySelector('img'),frames=[],N=24;let at=0,hold=null,near=false,mine=false;
- const show=v=>{at=(v%N+N)%N;const k=Math.floor(at);if(frames[k]?.complete)img.src=frames[k].src;box.setAttribute('aria-valuenow',k)};
- seen(box,v=>{near=v;if(v&&!frames.length)for(let i=0;i<N;i++){frames[i]=new Image();frames[i].src=`spin-${String(i).padStart(2,'0')}.jpg`}},'500px 0px');
- let last=0;const roll=t=>{const d=Math.min(.1,(t-last)/1000);last=t;if(near&&!mine&&!hold&&!calm.matches)show(at+d*4);requestAnimationFrame(roll)};requestAnimationFrame(roll);
- box.onpointerdown=e=>{hold={x:e.clientX,at};mine=true;box.classList.add('used');box.setPointerCapture(e.pointerId)};
- box.onpointermove=e=>{if(hold)show(hold.at+(e.clientX-hold.x)/box.clientWidth*N)};
- box.onpointerup=box.onpointercancel=()=>hold=null;
- box.onkeydown=e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();mine=true;box.classList.add('used');show(at+s)}};
-}
-
-/* Emotes and wallpapers */
-['Wheel','Wave','Clap','Cheer','Bow','Salute','Facepalm','Sit'].forEach((n,k)=>{const f=make('figure'),i=make('img');i.src=`emote-${n.toLowerCase()}.jpg`;i.alt=k?`Character doing the ${n} emote`:'The emote wheel: eight bubbles around an axolotl';i.loading='lazy';f.append(i,make('figcaption','',k?n:'Press B'));$('film').append(f)});
-{
- const half=make('div');
- 'camp mounts nether sky freeze copper spring warden chaos boat trials tiny swamp caves garden wild axo biomes bee'.split(' ').forEach(n=>{const i=make('img');i.src=`wall-${n}.jpg`;i.alt='';i.decoding='async';half.append(i)});
- const belt=$('belt3');seen($('wallpapers'),v=>{if(v&&!belt.children.length)belt.append(half,half.cloneNode(true))},'700px 0px');
-}
 }
